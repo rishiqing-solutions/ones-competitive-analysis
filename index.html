@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品对比分析 | 日事清 对比 ONES</title>
+<style>
+  :root{
+    --blue:#2F6BFF; --purple:#6F74FF; --cyan:#7CD4FF;
+    --ink:#1A2540; --sub:#5A6B8C; --line:#E3EBFA;
+    --win:#EFF5FF; --lose:#F7F8FA;
+    --green:#0BB07B; --red:#D93025; --amber:#C77E00;
+    --redbg:#FDF0EF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#F2F7FF 0%,#EAF1FF 40%,#F5F9FF 100%);
+    padding:48px 24px 64px;
+  }
+  .page{max-width:1280px;margin:0 auto;}
+
+  /* ========== 头部 ========== */
+  .hero{
+    background:linear-gradient(120deg,#2F6BFF 0%,#4A6DFF 55%,#6F74FF 100%);
+    border-radius:24px; padding:56px 56px 52px; color:#fff;
+    position:relative; overflow:hidden;
+    box-shadow:0 18px 48px rgba(47,107,255,.28);
+  }
+  .hero::before{
+    content:""; position:absolute; right:-120px; top:-140px; width:420px; height:420px;
+    background:radial-gradient(circle,rgba(124,212,255,.45) 0%,rgba(124,212,255,0) 70%);
+  }
+  .hero::after{
+    content:""; position:absolute; left:36%; bottom:-180px; width:360px; height:360px;
+    background:radial-gradient(circle,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 70%);
+  }
+  .hero .tag{
+    display:inline-block; font-size:13px; letter-spacing:2px; font-weight:600;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+    padding:6px 16px; border-radius:100px; margin-bottom:22px;
+  }
+  .hero h1{font-size:44px; font-weight:700; letter-spacing:1px; line-height:1.3;}
+  .hero h1 .vs{
+    display:inline-block; font-size:20px; font-weight:600; vertical-align:middle;
+    background:rgba(255,255,255,.18); border-radius:10px; padding:4px 14px; margin:0 16px 6px;
+  }
+  .hero .sub{margin-top:14px; font-size:16px; color:#DCEBFF; letter-spacing:1px;}
+
+  /* ========== 结论条 ========== */
+  .verdict{
+    margin-top:-26px; position:relative; z-index:2;
+    background:#fff; border-radius:18px; padding:26px 40px;
+    box-shadow:0 10px 34px rgba(31,63,140,.10);
+    display:flex; gap:28px; align-items:flex-start;
+    border:1px solid var(--line);
+  }
+  .verdict .icon{
+    flex:none; width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),var(--purple));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .verdict .icon svg{width:28px;height:28px;}
+  .verdict h3{font-size:17px; margin-bottom:8px; color:var(--blue); letter-spacing:1px;}
+  .verdict p{font-size:15px; line-height:1.9; color:var(--ink);}
+  .verdict p b{color:var(--blue);}
+  .verdict p .miss{color:var(--red); font-weight:700;}
+
+  /* ========== 通用区块 ========== */
+  section{margin-top:56px;}
+  .sec-head{display:flex; align-items:center; gap:14px; margin-bottom:24px;}
+  .sec-head .bar{width:6px; height:26px; border-radius:3px;
+    background:linear-gradient(180deg,var(--blue),var(--cyan));}
+  .sec-head h2{font-size:26px; font-weight:700; letter-spacing:1px;}
+
+  /* ========== 定位对比卡 ========== */
+  .pos-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:24px;}
+  .pos-card{border-radius:18px; padding:34px 36px; border:1px solid var(--line); background:#fff;}
+  .pos-card.win{
+    background:linear-gradient(150deg,#F0F6FF 0%,#E7F0FF 100%);
+    border:2px solid rgba(47,107,255,.55);
+    box-shadow:0 14px 38px rgba(47,107,255,.16);
+  }
+  .pos-card.lose-card{background:#FAFBFC; border:1px solid #E8ECF2;}
+  .pos-card .brand{display:flex; align-items:center; gap:12px; margin-bottom:18px;}
+  .pos-card .brand h3{font-size:30px; letter-spacing:1px;}
+  .win .brand h3{color:var(--blue);}
+  .lose-card .brand h3{color:#6B7A96;}
+  .pos-card .badge{
+    font-size:12px; font-weight:600; padding:4px 12px; border-radius:100px; margin-left:auto;
+  }
+  .win .badge{background:var(--blue); color:#fff;}
+  .lose-card .badge{background:#EDF0F5; color:var(--sub);}
+  .pos-card .desc{font-size:14.5px; line-height:1.95; color:var(--ink);}
+  .win .desc b{color:var(--blue);}
+  .lose-card .desc{color:#6B7A96;}
+  .pos-card ul{margin-top:16px; list-style:none;}
+  .pos-card li{
+    font-size:14px; line-height:1.7; padding:7px 0 7px 26px; position:relative; color:var(--ink);
+  }
+  .pos-card li::before{
+    content:""; position:absolute; left:2px; top:13px; width:14px; height:14px; border-radius:50%;
+    background-size:9px; background-position:center; background-repeat:no-repeat;
+  }
+  .win li::before{background-color:rgba(11,176,123,.14);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230BB07B' stroke-width='4'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");}
+  .lose-card li{color:var(--red); font-weight:700;}
+  .lose-card li::before{background-color:rgba(217,48,37,.10);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D93025' stroke-width='4'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");}
+
+  /* ========== 表格通用 ========== */
+  .matrix{
+    background:#fff; border-radius:18px; border:1px solid var(--line); overflow:hidden;
+    box-shadow:0 10px 30px rgba(31,63,140,.07);
+  }
+  table{width:100%; border-collapse:collapse;}
+  thead th{
+    font-size:15px; font-weight:700; padding:18px 20px; text-align:center;
+    background:#F6F9FF; border-bottom:2px solid var(--line); letter-spacing:1px;
+  }
+  thead th:first-child{text-align:left; width:32%;}
+  thead th.col-rsq{
+    background:linear-gradient(135deg,var(--blue),var(--purple)); color:#fff; position:relative;
+  }
+  thead th.col-rsq .star{font-size:11px; font-weight:500; display:block; margin-top:3px; color:#CFE3FF; letter-spacing:2px;}
+  thead th.col-bd{color:#5A5FD6; font-weight:600;}
+  tbody td{
+    padding:15px 20px; font-size:14px; border-bottom:1px solid #EEF3FC; text-align:center; line-height:1.7;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td:first-child{text-align:left;}
+  tbody td.col-rsq{background:var(--win); font-weight:500;}
+  tbody td.col-bd{background:#FBFBFE; color:#6B7A96;}
+  tbody tr:hover td{background:#FAFCFF;}
+  tbody tr:hover td.col-rsq{background:#E9F1FF;}
+  .cap-name{font-weight:600; font-size:15px;}
+  .cap-note{display:block; font-size:12.5px; color:var(--sub); margin-top:4px; font-weight:400; line-height:1.8;}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+    padding:4px 12px; border-radius:100px;
+  }
+  .chip.full{background:rgba(11,176,123,.10); color:var(--green);}
+  .chip.part{background:rgba(199,126,0,.12); color:var(--amber);}
+  .chip.core{background:rgba(111,116,255,.13); color:#5A5FD6;}
+  .chip::before{font-size:12px;}
+  .chip.full::before{content:"✔";}
+  .chip.part::before{content:"◐";}
+  .chip.core::before{content:"◆";}
+  .cell-note{display:block; font-size:12px; color:var(--sub); margin-top:5px; font-weight:400;}
+  .cell-note-amber{display:block; font-size:12px; color:var(--amber); margin-top:5px; font-weight:600;}
+  .matrix-foot{
+    padding:14px 22px; font-size:12.5px; color:var(--sub); background:#FAFCFF;
+    border-top:1px solid var(--line); line-height:1.8;
+  }
+
+  /* ========== 智能链路 ========== */
+  .ai-wrap{
+    background:#fff; border-radius:18px; border:1px solid var(--line);
+    box-shadow:0 10px 30px rgba(31,63,140,.07); padding:34px 32px 30px;
+  }
+  .ai-chain{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .ai-step{
+    background:linear-gradient(160deg,#F0F6FF,#E8F0FF);
+    border:1.5px solid rgba(47,107,255,.35); border-radius:14px;
+    padding:20px 16px 18px; position:relative;
+  }
+  .ai-step:not(:last-child)::after{
+    content:"→"; position:absolute; right:-15px; top:50%; transform:translateY(-50%);
+    color:var(--blue); font-size:18px; font-weight:700; z-index:2;
+  }
+  .ai-step .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:8px; font-size:13px; font-weight:700; color:#fff;
+    background:linear-gradient(135deg,var(--blue),var(--purple)); margin-bottom:10px;
+  }
+  .ai-step h4{font-size:15.5px; margin-bottom:8px; color:var(--ink);}
+  .ai-step p{font-size:12.5px; line-height:1.8; color:#41506F;}
+  .ai-vs{
+    margin-top:22px; background:#FBF6EC; border:1px dashed rgba(199,126,0,.45);
+    border-radius:12px; padding:14px 20px; font-size:14px; line-height:1.8;
+    display:flex; align-items:center; gap:12px; color:#5A4A22;
+  }
+  .ai-vs .x{
+    flex:none; width:30px; height:30px; border-radius:50%; background:rgba(199,126,0,.14);
+    color:var(--amber); font-weight:800; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ai-vs b{color:var(--amber);}
+  .ai-plus{
+    margin-top:14px; font-size:13.5px; color:var(--sub); line-height:1.9;
+  }
+  .ai-plus b{color:var(--blue);}
+
+  /* ========== 深度分析 ========== */
+  .insight-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .insight{
+    background:#fff; border-radius:16px; border:1px solid var(--line);
+    padding:28px 30px 26px; position:relative; overflow:hidden;
+  }
+  .insight::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
+    background:linear-gradient(180deg,var(--blue),var(--cyan));
+  }
+  .insight .no{
+    font-size:13px; font-weight:700; color:var(--blue); letter-spacing:3px; margin-bottom:10px;
+  }
+  .insight h3{font-size:18px; margin-bottom:14px; letter-spacing:.5px;}
+  .insight p{font-size:14px; line-height:2.0; color:#41506F;}
+  .insight p b{color:var(--ink);}
+  .insight p .miss{color:var(--red); font-weight:700;}
+  .insight .hl{
+    margin-top:14px; background:#F3F8FF; border-radius:10px; padding:12px 16px;
+    font-size:13.5px; line-height:1.9; color:var(--blue); font-weight:500;
+    border:1px dashed rgba(47,107,255,.35);
+  }
+
+  /* ========== 选型建议双卡 ========== */
+  .pick-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .pick{border-radius:18px; padding:30px 34px; background:#fff; border:1px solid var(--line);}
+  .pick.rsq{background:linear-gradient(150deg,#F0F6FF 0%,#E9F1FF 100%); border:1.5px solid rgba(47,107,255,.45);}
+  .pick.ons{background:#FBFBFE; border:1.5px solid #E0E1F5;}
+  .pick h3{font-size:18px; margin-bottom:16px; letter-spacing:.5px;}
+  .pick.rsq h3{color:var(--blue);}
+  .pick.ons h3{color:#5A5FD6;}
+  .pick ul{list-style:none;}
+  .pick li{font-size:14px; line-height:1.8; padding:6px 0 6px 24px; position:relative; color:#3A486B;}
+  .pick li::before{content:""; position:absolute; left:2px; top:14px; width:12px; height:12px; border-radius:50%;}
+  .pick.rsq li::before{background:rgba(47,107,255,.25); box-shadow:inset 0 0 0 3px rgba(47,107,255,.55);}
+  .pick.ons li::before{background:rgba(111,116,255,.22); box-shadow:inset 0 0 0 3px rgba(111,116,255,.5);}
+
+  /* ========== 定价对比 ========== */
+  .cell-note-green{display:block; font-size:12px; color:var(--green); margin-top:5px; font-weight:700;}
+  .bd-plain{color:#5A6484; font-weight:600;}
+  .rsq-price{font-size:16px; font-weight:700; color:var(--blue);}
+  .quote-bar{
+    background:linear-gradient(120deg,var(--blue),var(--purple)); color:#fff;
+    padding:17px 24px; text-align:center; font-size:15px; font-weight:600; letter-spacing:1px;
+  }
+  .quote-bar b{color:#FFE9A8;}
+
+  /* ========== 总结 ========== */
+  .summary{
+    background:
+      radial-gradient(900px 420px at 88% -12%, rgba(124,212,255,.28), transparent 62%),
+      radial-gradient(760px 520px at -8% 112%, rgba(111,116,255,.45), transparent 62%),
+      linear-gradient(135deg,#17245F 0%,#23388F 48%,#2F5BE8 100%);
+    border-radius:24px; padding:62px 64px 56px; color:#fff;
+    box-shadow:0 24px 60px rgba(23,36,95,.35);
+    position:relative; overflow:hidden;
+  }
+  .summary::before{
+    content:""; position:absolute; inset:14px; border:1px solid rgba(255,255,255,.14);
+    border-radius:16px; pointer-events:none;
+  }
+  .sum-overline{display:flex; align-items:center; justify-content:center; gap:18px; margin-bottom:18px;}
+  .sum-overline i{height:1px; width:64px;}
+  .sum-overline i.l{background:linear-gradient(90deg,transparent,rgba(124,212,255,.85));}
+  .sum-overline i.r{background:linear-gradient(90deg,rgba(124,212,255,.85),transparent);}
+  .sum-overline span{font-size:13px; letter-spacing:6px; color:#9FD8FF; font-weight:600;}
+  .summary h2{font-size:30px; text-align:center; letter-spacing:2px; margin-bottom:16px;}
+  .summary .lead{text-align:center; font-size:15px; color:rgba(255,255,255,.85); margin-bottom:34px; line-height:1.9;}
+  .loop{display:flex; justify-content:center; align-items:flex-start; margin:0 auto 34px; max-width:960px;}
+  .lp{display:flex; flex-direction:column; align-items:center; gap:10px; min-width:104px;}
+  .lp i{
+    font-style:normal; width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700;
+    background:rgba(255,255,255,.12); border:1px solid rgba(158,214,255,.65); color:#CFE9FF;
+    box-shadow:0 0 20px rgba(124,212,255,.28);
+  }
+  .lp span{font-size:15px; font-weight:600; letter-spacing:1px;}
+  .lp-line{
+    flex:1; height:1px; margin-top:23px; min-width:26px;
+    background:linear-gradient(90deg,rgba(124,212,255,.15),rgba(124,212,255,.8),rgba(124,212,255,.15));
+  }
+  .sum-body{font-size:15px; line-height:2.15; color:rgba(255,255,255,.92); max-width:980px; margin:0 auto;}
+  .sum-body b{color:#fff; border-bottom:2px solid rgba(124,212,255,.8); padding-bottom:1px;}
+  .sum-cta{
+    margin:32px auto 0; display:block; width:max-content; max-width:100%;
+    background:#fff; color:#1D3FA8; border-radius:100px; padding:15px 38px;
+    font-size:15px; font-weight:700; letter-spacing:1px; text-align:center;
+    box-shadow:0 12px 30px rgba(8,18,58,.4);
+  }
+
+  /* ========== 参考资料说明 ========== */
+  .refnote{
+    margin-top:34px; background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:18px 28px; font-size:13px; line-height:2.0; color:var(--sub); text-align:center;
+  }
+
+  @media (max-width:960px){
+    .pos-grid,.insight-grid,.pick-grid{grid-template-columns:1fr;}
+    .hero{padding:38px 28px;}
+    .hero h1{font-size:28px;}
+    .verdict{flex-direction:column; padding:24px;}
+    .ai-chain{grid-template-columns:1fr 1fr;}
+    .ai-step:not(:last-child)::after{display:none;}
+    .summary{padding:40px 26px;}
+    .loop{flex-wrap:wrap; gap:16px;}
+    .lp-line{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 头部 -->
+  <div class="hero">
+    <span class="tag">选 型 参 考 · 竞 品 对 比 分 析</span>
+    <h1>日事清 <span class="vs">对比</span> ONES</h1>
+    <div class="sub">研发全流程管理，还是全员经营管理闭环——先分清要管什么，再选工具</div>
+  </div>
+
+  <!-- 核心结论 -->
+  <div class="verdict">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5z"/></svg>
+    </div>
+    <div>
+      <h3>核心结论</h3>
+      <p><b>ONES 管的是研发过程，日事清连接的是全公司目标与执行。</b>ONES 的产品模型围绕研发及产品交付：<span class="miss">无面向全员的独立 OKR 与经营指标模块，Performance 为研发效能度量而非全员考核，通用经营台账与业务表单流程不是产品主线</span>，需求、迭代、测试、DevOps 这套研发语言对非研发部门有天然学习成本。日事清的闭环是<b>企业从目标到执行、从过程到复盘、从结果到绩效</b>——销售、行政、人事、售后、采购、生产用通用工作语言在一套系统里管起来，智能助理覆盖的业务链路也更广。企业微信、钉钉、飞书三大平台都能用，并且<b>支持按功能、版本和团队需求灵活购买，不同阶段选择不同方案</b>。</p>
+    </div>
+  </div>
+
+  <!-- 一、产品定位 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>一、产品定位对比</h2></div>
+    <div class="pos-grid">
+      <div class="pos-card win">
+        <div class="brand">
+          <h3>日事清</h3>
+          <span class="badge">全员执行管理优势</span>
+        </div>
+        <p class="desc">面向成长型企业的全链路管理平台，把战略目标、项目、任务、流程、业务数据、绩效考核、复盘统计放在<b>同一个平台内关联使用</b>，面向销售、运营、行政、人事、采购、售后等多部门通用管理场景设计。企业微信、钉钉、飞书三大平台均可使用。</p>
+        <ul>
+          <li>管的是全员执行：各部门的计划、督办、流程、台账、绩效在一套系统里</li>
+          <li>通用工作语言：任务、计划、流程、复盘，不需要研发背景就能上手</li>
+          <li>目标直连项目任务，执行数据可作为考核依据，复盘与目标数据关联</li>
+          <li>按团队人数档和版本报价，相比逐席位线性计费，团队扩容成本曲线更平缓</li>
+        </ul>
+      </div>
+      <div class="pos-card lose-card">
+        <div class="brand">
+          <h3>ONES</h3>
+          <span class="badge">企业级研发管理平台</span>
+        </div>
+        <p class="desc">企业级研发管理平台，ONES Project、Wiki、Desk 等模块覆盖需求、迭代、测试、DevOps、研发效能与知识库，研发项目管理专业。但整体产品模型围绕研发及产品交付，选型前有几个边界要看清：</p>
+        <ul>
+          <li>无面向全员的独立 OKR 与经营指标模块，战略拆解与全员对齐缺少承载</li>
+          <li>Performance 为研发效能度量，不等同于全员 KPI / PBC / 360 考核</li>
+          <li>通用经营台账与业务表单流程不是产品主线，销售、行政、采购等部门作为日常工作台需实际试用验证</li>
+          <li>产品语言是需求、迭代、测试、DevOps，对非研发部门有天然学习成本</li>
+          <li>按人头计费：Project 单品标准版 625、专业版 1,000 元/人/年；Project + Wiki 组合 985 / 1,720 元/人/年，全员铺开人年费需重新测算</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二、能力全景对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>二、能力全景对比矩阵</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>能力模块</th>
+            <th class="col-rsq">日事清<span class="star">全 员 执 行</span></th>
+            <th class="col-bd">ONES（研发管理）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">全员目标（OKR / 经营指标）</span><span class="cap-note">公司战略拆成部门与个人目标，经营指标逐层拆解、自动汇总、定期评分</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">战略地图、对齐树、经营指标，目标直连项目与任务（目标管理为高级版及以上功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">可通过项目集、规划、里程碑承接研发目标；公开产品线未见面向全员的独立 OKR 与经营指标模块</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">研发项目管理</span><span class="cap-note">敏捷、瀑布、迭代、测试、发布，研发过程的专业管理</span></td>
+            <td class="col-rsq"><span class="chip full">支持</span><span class="cell-note">研发计划与目标、绩效、流程同平台联动，研发项目不再是信息孤岛</span></td>
+            <td class="col-bd"><span class="chip core">核心优势</span><span class="cell-note">敏捷、瀑布、项目集、甘特、里程碑、交付物、基线、工时能力完整</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">通用业务项目</span><span class="cap-note">市场活动、交付实施、采购、行政、销售等多部门项目的统一管理</span></td>
+            <td class="col-rsq"><span class="chip full">核心优势</span><span class="cell-note">30+ 行业模板，业务项目开箱即用，非研发部门直接上手</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">可以配置承载，但不是主要产品定位</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">任务协作</span><span class="cap-note">任务派发、追踪、闭环，每个人知道今天该干什么</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">偏全员日常执行：四象限工作台、个人日程、跨模块任务汇集</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">任务围绕项目与工作项组织，个人日程与全员工作台不是产品重心，非研发部门的日常任务缺少顺手的承载</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">流程与审批</span><span class="cap-note">事项按固定规则自动流转，每一步留痕可查</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">偏业务流程：自定义表单、条件分支、耗时分析，与任务、台账、绩效联动（流程管理为高级版及以上功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">工作流围绕研发工作项展开，审批中心仅企业版提供；报销、采购等通用经营流程缺少现成表单方案</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">业务数据与台账</span><span class="cap-note">客户、合同、设备、库存等经营数据在线沉淀、精细授权</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">偏经营台账：数据模块自由搭建，与任务、流程、绩效关联使用（高级版及以上功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">支持工作项字段、数据表格与页面统计等研发数据结构化管理；通用经营台账不是产品主线</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">知识库</span><span class="cap-note">文档沉淀、协同编辑、知识传承</span></td>
+            <td class="col-rsq"><span class="chip full">支持</span><span class="cell-note">知识库 + 云盘 + WPS 在线编辑，知识直接关联项目、任务与复盘（高级版及以上功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">Wiki 偏研发知识文档沉淀，与任务、流程、绩效等执行数据的联动弱</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">全员绩效（KPI / PBC / 360）</span><span class="cap-note">考核规则、发起评分、结果校准，全员考核流程在线</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">各部门任务过程可纳入绩效依据（绩效考核、360 评估为旗舰版功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">Performance 为研发效能度量，可持续衡量研发效率与质量，但不等同于全员 KPI / PBC / 360 考核</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">复盘与汇报</span><span class="cap-note">日报、周报、月报与复盘统计，过程留痕、经验沉淀</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">日报 / 周报 / 月报体系 + 复盘统计，管理者在线审核打分（复盘应用为高级版及以上功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">更强调迭代回顾、项目报告与效能分析；公开定位未突出面向全员的日报周报及审阅评分模块</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">智能能力</span><span class="cap-note">让系统替人完成重复的管理动作</span></td>
+            <td class="col-rsq"><span class="chip full">深度集成</span><span class="cell-note">覆盖业务链路更广：OKR 草拟、秒建项目、日报复盘、管理评分，贯穿定目标到连绩效全程</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">聚焦研发场景，AI 点数按版本配额（免费版 3,600 点/月/用户起）；目标草拟、日报复盘、管理评分等经营管理环节未见覆盖</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="matrix-foot">✔ 支持 ／ ◆ 核心优势（研发场景专项）／ ◐ 部分支持（可承载但非主要定位，或存在版本与场景限制）。双方均分版本提供功能，选型时请以同版本口径对照。</div>
+    </div>
+  </section>
+
+  <!-- 三、管理口径对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>三、管理口径对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比口径</th>
+            <th class="col-rsq">日事清<span class="star">全 员 执 行</span></th>
+            <th class="col-bd">ONES（研发管理）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">管理对象</span></td>
+            <td class="col-rsq"><span class="rsq-price">企业全员的执行过程</span><span class="cell-note-green">销售、行政、人事、售后、采购、生产、研发在一套系统里</span></td>
+            <td class="col-bd"><span class="bd-plain">软件研发过程</span><span class="cell-note">研发与产品交付是产品模型的中心</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">核心语言</span></td>
+            <td class="col-rsq"><span class="rsq-price">目标、计划、任务、流程、台账、绩效、复盘</span><span class="cell-note-green">通用工作语言，不需要研发背景</span></td>
+            <td class="col-bd"><span class="bd-plain">需求、迭代、测试、DevOps、效能</span><span class="cell-note-amber">专业研发术语，对非研发员工有天然学习成本</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">闭环路径</span></td>
+            <td class="col-rsq"><span class="rsq-price">从目标到执行、从过程到复盘、从结果到绩效</span></td>
+            <td class="col-bd"><span class="bd-plain">研发从需求到交付</span><span class="cell-note">交付后的研发效率与质量可由效能模块持续度量</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">适用人群</span></td>
+            <td class="col-rsq"><span class="rsq-price">全公司各部门</span><span class="cell-note-green">一次采购，多部门共同使用</span></td>
+            <td class="col-bd"><span class="bd-plain">研发、产品、测试团队为主</span><span class="cell-note-amber">全员铺开时学习成本与人年费需重新评估</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">效率含义</span></td>
+            <td class="col-rsq"><span class="rsq-price">跨部门整体协同效率</span><span class="cell-note-green">需求来源、客户反馈、交付协调、售后闭环一起管</span></td>
+            <td class="col-bd"><span class="bd-plain">研发过程效率</span><span class="cell-note-amber">研发效能提高，不等于企业整体效率提高</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 四、覆盖重点差异 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>四、研发之外的全员经营场景：两者覆盖重点不同</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>业务场景</th>
+            <th class="col-rsq">日事清<span class="star">全 员 执 行</span></th>
+            <th class="col-bd">ONES（研发管理）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">全员 OKR 与经营指标</span><span class="cap-note">年度战略拆成部门与个人目标，销售额、回款率逐层拆解自动汇总</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">目标直连项目、任务与绩效，战略与执行不脱节</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">研发目标可由项目集与规划承接；公开产品线未突出独立的全员 OKR 模块</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">全员绩效考核（KPI / PBC / 360）</span><span class="cap-note">考核规则、发起评分、结果校准、绩效分析全流程在线</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">销售、行政、人事、售后、采购、生产的任务过程可纳入绩效依据（旗舰版功能）</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">Performance 面向研发效能与团队效率度量，研发数据不能替代全员绩效考核</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">非研发部门的日常执行</span><span class="cap-note">销售的客户跟进、行政的督办、售后的问题闭环，都要有系统接住</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">日程、计划、督办、汇报覆盖全部门，通用任务语言全员上手</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">可以承载任务和工单（Task / Desk），但不是全员日常管理的主要定位</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">通用经营台账（客户、合同、设备、库存）</span><span class="cap-note">经营数据在线沉淀、精细授权，人员变动带不走</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">数据模块自由搭建，台账关联任务与流程</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">支持研发数据结构化管理（数据表格、页面统计），通用经营台账不是产品主线，需评估建模与联动成本</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">通用经营流程（采购、报销、行政申请）</span><span class="cap-note">申请、审批、执行、验收按规则自动流转，每一步留痕</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">自定义表单 + 条件分支 + 多级审批，流程耗时可分析</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">支持工作项流程与审批（企业版含审批中心），通用经营流程并非主要定位，需结合场景验证</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">全员日报周报复盘</span><span class="cap-note">过程留痕、审核打分、经验沉淀，管理者秒懂全局</span></td>
+            <td class="col-rsq"><span class="chip full">核心能力</span><span class="cell-note">复盘与任务、目标数据打通，审核打分可作为考核参考</span></td>
+            <td class="col-bd"><span class="chip part">部分支持</span><span class="cell-note-amber">公开定位未突出独立的全员汇报模块，更强调迭代回顾与项目报告</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 五、人工智能链路 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>五、人工智能：贯穿管理全程的能力链路</h2></div>
+    <div class="ai-wrap">
+      <div class="ai-chain">
+        <div class="ai-step">
+          <span class="num">1</span>
+          <h4>项目创建</h4>
+          <p>上传表格秒建项目，自动识别生成项目结构；描述需求即可生成项目模板</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">2</span>
+          <h4>目标与任务拆解</h4>
+          <p>一键生成 OKR 草稿，自动拆解 KR 为可执行任务，实时诊断目标质量</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">3</span>
+          <h4>日报总结</h4>
+          <p>复盘自动汇总为团队日报，定时推送到群，管理者秒懂全局</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">4</span>
+          <h4>复盘审核</h4>
+          <p>日报、周报、月报智能复盘，管理者可在线审核打分，反馈当天闭环</p>
+        </div>
+        <div class="ai-step">
+          <span class="num">5</span>
+          <h4>评分判定</h4>
+          <p>智能判分、审核打分，评分结果可接入绩效考核</p>
+        </div>
+      </div>
+      <div class="ai-vs">
+        <span class="x">◐</span>
+        <span>ONES 的智能能力聚焦研发场景，且 AI 点数按版本配额（免费版 3,600、标准版 18,000 点/月/用户）；<b>日事清的智能助理覆盖的业务链路更广</b>——从 OKR 草拟、秒建项目到日报复盘、管理评分，定目标到连绩效的管理全程都有智能动作，且随方案提供。具体功能以当前版本为准。</span>
+      </div>
+      <p class="ai-plus">配套的<b>自动化引擎</b>覆盖任务、计划、数据表、流程全场景：提醒、催办、状态流转、定期检查交给系统；ONES 的流程自动化主要围绕研发工作项场景。</p>
+    </div>
+  </section>
+
+  <!-- 六、四个常见场景 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>六、四个常见场景，看清关键差异</h2></div>
+    <div class="insight-grid">
+      <div class="insight">
+        <div class="no">场景 01</div>
+        <h3>非研发部门的人，用得起来吗</h3>
+        <p>ONES 的专业度来自研发体系，但专业也意味着学习成本。对非研发员工来说，<b>需求、迭代、测试、DevOps、效能这些概念不一定是日常语言</b>。日事清更适合用通用任务、计划、流程、复盘承接全员工作。系统买回来，销售、行政、人事、售后都要用得起来，才算全员管理。</p>
+        <div class="hl">如果你的团队一半以上不是研发，先让非研发同事试用两边的界面——哪个不用培训就能明白，答案就出来了。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 02</div>
+        <h3>研发效能上去了，公司整体效率呢</h3>
+        <p>研发效能提高，不等于企业整体效率提高。<b>需求从哪里来、客户反馈谁处理、交付风险谁协调、售后问题谁闭环，这些都不只是研发内部问题</b>。ONES 可通过 Desk 承接服务台和工单反馈，但销售、人事、行政、采购等更广泛的全员经营协同仍不是其核心主线。日事清更适合打跨部门整体协同效率：客户反馈进流程、交付协调有督办、复盘整改有闭环。</p>
+        <div class="hl">如果交付前后的堵点多在部门之间而不是研发内部，要补的是跨部门协同的系统，不是更专业的研发工具。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 03</div>
+        <h3>算账先对口径：单品、组合，还是全员</h3>
+        <p>ONES 官网定价页默认展示的 985 元/人/年，是 <b>Project + Wiki 的组合标准版价格</b>（组合专业版 1,720 元/人/年）；Project 单品标准版 625 元/人/年、专业版 1,000 元/人/年。按人头计费下，<b>研发部门小范围使用和全员上系统不是同一套账</b>：100 人全员，Project 单品标准版 62,500 元/年、Project + Wiki 组合标准版 98,500 元/年；日事清高级版 100 人 40,000 元/年，已同时包含项目、知识库、流程、目标与复盘。</p>
+        <div class="hl">先定口径再比价：比项目管理，对 Project 单品价；比项目加知识库，对组合价；要做全员管理，把全员人数放进两边的公式各算一遍。</div>
+      </div>
+      <div class="insight">
+        <div class="no">场景 04</div>
+        <h3>就算研发很成熟，链路也不能只到交付为止</h3>
+        <p>即便是成熟研发组织，也不能只盯需求、迭代、测试这些研发流程。<b>真正影响交付的，还有目标承接、跨部门协作、客户反馈、复盘整改和绩效依据</b>。ONES 容易把管理收窄到研发流程，日事清能把研发之外的执行链路也一起管住。</p>
+        <div class="hl">如果你的团队研发工具已经很顺手，缺的往往不是替换它，而是把目标、协同、复盘、绩效这条外圈链路补上——这正是日事清的主场。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 七、投入成本对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>七、投入成本对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">全 员 执 行</span></th>
+            <th class="col-bd">ONES（研发管理）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">能力口径</span></td>
+            <td class="col-rsq"><span class="rsq-price">全员经营管理：目标 + 项目 + 任务 + 流程 + 数据 + 绩效 + 复盘</span><span class="cell-note-green">同一平台内关联使用，全公司一份合同</span></td>
+            <td class="col-bd"><span class="bd-plain">企业级研发管理：需求、迭代、测试、DevOps、效能、知识库、工单</span><span class="cell-note-amber">全员目标、绩效、经营台账、业务流程需评估另配或二次配置成本</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">计费方式</span></td>
+            <td class="col-rsq"><span class="rsq-price">按团队人数档和版本报价（高级版 / 旗舰版）</span><span class="cell-note-green">相比逐席位线性计费，扩容成本曲线更平缓</span></td>
+            <td class="col-bd"><span class="bd-plain">按人头按年计费</span><span class="cell-note">Project 单品标准版 625、专业版 1,000 元/人/年；Project + Wiki 组合标准版 985、专业版 1,720 元/人/年；企业版另询；免费版限 50 席位</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">100 人 · 只比项目管理</span></td>
+            <td class="col-rsq"><span class="rsq-price">高级版 40,000 元/年</span><span class="cell-note-green">同时已含知识库、流程、目标、复盘、台账</span></td>
+            <td class="col-bd"><span class="bd-plain">Project 单品标准版 62,500 / 专业版 100,000 元/年</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">100 人 · 项目 + 知识库口径</span></td>
+            <td class="col-rsq"><span class="rsq-price">高级版 40,000 元/年（旗舰版含绩效考核 48,000 元/年）</span></td>
+            <td class="col-bd"><span class="bd-plain">Project + Wiki 组合标准版 98,500 / 专业版 172,000 元/年</span><span class="cell-note-amber">组合价包含 Project 与 Wiki 两个产品，比价时需说明组合内容</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">300 人 · 全员上系统</span></td>
+            <td class="col-rsq"><span class="rsq-price">高级版 63,000 / 旗舰版 75,000 元/年</span><span class="cell-note-green">600 人以内旗舰版封顶 98,000 元/年</span></td>
+            <td class="col-bd"><span class="bd-plain">Project 单品标准版 187,500 元/年；Project + Wiki 组合标准版 295,500 元/年</span><span class="cell-note-amber">按人头计费，研发小范围与全员上系统不是同一套账</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">智能能力使用</span></td>
+            <td class="col-rsq"><span class="rsq-price">智能助理随方案提供，偏经营管理场景</span></td>
+            <td class="col-bd"><span class="bd-plain">AI 点数按版本配额</span><span class="cell-note">免费版 3,600～企业版 50,000 点/月/用户，偏研发场景</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="quote-bar">表内为双方公开标价、按各自版本口径对照——联系日事清顾问，获取<b>专属折扣</b>与一对一方案测算：16710862037</div>
+    </div>
+  </section>
+
+  <!-- 九、服务与落地对比 -->
+  <section>
+    <div class="sec-head"><div class="bar"></div><h2>八、服务与落地保障对比</h2></div>
+    <div class="matrix">
+      <table>
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th class="col-rsq">日事清<span class="star">全 员 执 行</span></th>
+            <th class="col-bd">ONES（研发管理）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cap-name">服务侧重</span><span class="cap-note">服务团队帮你落地的，是研发管理，还是全员管理</span></td>
+            <td class="col-rsq"><span class="rsq-price">目标拆解、通用项目、流程、绩效及多部门执行落地</span><span class="cell-note-green">销售、行政、人事、售后各部门都有人带着用起来</span></td>
+            <td class="col-bd"><span class="bd-plain">研发管理咨询与部署为主</span><span class="cell-note-amber">非研发部门的落地场景不是服务重心</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">服务配置</span><span class="cap-note">买软件之外，有哪些人跟着你落地</span></td>
+            <td class="col-rsq"><span class="rsq-price">按方案与版本配置客户成功、实施与培训服务</span><span class="cell-note-green">提供模板搭建与数据导入支持，服务群 7×8 小时响应</span></td>
+            <td class="col-bd"><span class="bd-plain">按版本配置服务资源</span><span class="cell-note-amber">专属客户成功经理为专业版及以上配置，标准版以线上客服为主</span></td>
+          </tr>
+          <tr>
+            <td><span class="cap-name">落地关键点</span><span class="cap-note">系统能不能真的用起来，取决于服务和场景是否匹配</span></td>
+            <td class="col-rsq"><span class="rsq-price">多部门场景的目标、流程、绩效方案搭建经验</span></td>
+            <td class="col-bd"><span class="bd-plain">研发流程与工具链迁移经验为主</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 十、总结 -->
+  <section>
+    <div class="summary">
+      <div class="sum-overline"><i class="l"></i><span>选 型 结 论</span><i class="r"></i></div>
+      <h2>九、管理闭环，一次到位</h2>
+      <p class="lead">ONES 管好研发过程，日事清连接全公司目标与执行——管理者真正要闭环的是一整条链路：</p>
+      <div class="loop">
+        <div class="lp"><i>壹</i><span>看清目标</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>贰</i><span>管住项目</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>叁</i><span>盯住任务</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>肆</i><span>沉淀复盘</span></div>
+        <div class="lp-line"></div>
+        <div class="lp"><i>伍</i><span>连接绩效</span></div>
+      </div>
+      <p class="sum-body">即便是成熟研发组织，也不能只盯需求、迭代、测试这些研发流程——真正影响交付的，还有目标承接、跨部门协作、客户反馈、复盘整改和绩效依据。在日事清里，这条链路在同一平台内关联运转：年度战略拆成部门与个人目标，目标拆成项目、项目落到任务、任务嵌入流程、流程沉淀为业务数据，最终结果可作为绩效考核依据、经验留在复盘里——<b>方向有人扛、过程有人盯、结果算得清、经验留得下</b>，销售、行政、人事、售后和研发说同一种工作语言。企业微信、钉钉、飞书三大平台都能用；同口径对照下，日事清的年投入更低、覆盖的部门更广、智能助理贯穿的管理环节更全。<b>研发过程可以交给专业工具，但企业要闭环的是全员经营——这正是日事清的主场。</b></p>
+      <div class="sum-cta">最终方案与销售折扣，请联系日事清顾问：16710862037</div>
+    </div>
+    <div class="refnote">本次对比参考了双方官网、产品定价页、官方帮助文档与社区、公开报道等多个公开数据源整理，功能与价格以各自官方当前版本为准。如有疏漏，或因产品升级导致信息变化，欢迎指出，我们将第一时间核实更新。</div>
+  </section>
+
+</div>
+</body>
+</html>
